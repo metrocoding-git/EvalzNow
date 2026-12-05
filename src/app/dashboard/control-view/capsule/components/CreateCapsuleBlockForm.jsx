@@ -1,5 +1,6 @@
 "use client";
 import { useFormStatus } from "@/context/FormStatusContext";
+import toast from "react-hot-toast";
 import { createCapsuleBlock } from "@/services/capsuleService";
 import { CAPSULE_DIRECT_DELIVERY, CAPSULE_INDIRECT_DELIVERY } from "../capsuleConfig";
 import { PERIOD_TYPES } from "./sharedLists";
@@ -46,6 +47,7 @@ export default function CreateCapsuleBlockForm({ onClose, activeTab, capsuleId, 
       onClose(); // close form after success
     } catch (error) {
       console.error("Error creating block:", error);
+      toast.error(error?.response?.data?.message || error?.message || "Could not create the assessment block");
     }
   };
 
