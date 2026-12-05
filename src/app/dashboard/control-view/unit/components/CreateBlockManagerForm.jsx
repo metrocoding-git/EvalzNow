@@ -1,5 +1,6 @@
 "use client";
 import { useFormStatus } from "@/context/FormStatusContext";
+import toast from "react-hot-toast";
 import { createAssessmentBlock } from "@/services/assessmentBlockManagerService";
 import { ListFilterPlus, X } from "lucide-react";
 import React, { useState, useEffect } from "react";
@@ -99,6 +100,7 @@ export default function CreateBlockManagerForm({ onClose, activeTab, unitId, can
       onClose(); // close form after success
     } catch (error) {
       console.error("Error creating block:", error);
+      toast.error(error?.response?.data?.message || error?.message || "Could not create the assessment block");
     }
   };
 
