@@ -901,7 +901,7 @@ export default function Editor({ details, performancePoints, onClose, onUpdate, 
                       const fieldKey = `cc${criteria.criteriaId}`;
                       return (
                         <React.Fragment key={fieldKey}>
-                          <label className="text-left text-gray-700 whitespace-nowrap pr-2">
+                          <label className="text-left text-gray-700 min-w-0 [overflow-wrap:anywhere]">
                             CC{Number(criteria.criteriaId) + 20} ({criteria.criteria}):
                           </label>
                           <input

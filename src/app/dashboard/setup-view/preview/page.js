@@ -187,7 +187,7 @@ function PreviewPage() {
     return (
       item.firstName?.toLowerCase().includes(term) ||
       item.lastName?.toLowerCase().includes(term) ||
-      String(item.id).includes(term) // ✅ match numeric ID
+      String(item.candidateId || item.id).toLowerCase().includes(term)
     );
   });
 
@@ -293,7 +293,7 @@ function PreviewPage() {
                   >
                     <div>{candidate.lastName}</div>
                     <div>{candidate.firstName}</div>
-                    <div>{candidate.id}</div>
+                    <div>{candidate.candidateId || candidate.id}</div>
                   </div>
                 ))
               )}
