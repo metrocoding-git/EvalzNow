@@ -926,6 +926,8 @@ insertScores.forEach((row) => {
                           type="text"
                           className="w-full border border-gray-200 text-center focus:outline-gray-200 px-1 py-1 text-xs"
                           placeholder="Enter custom criteria"
+                          maxLength={30}
+                          title="Up to 30 characters"
                           value={customCriteria[index]?.name || ""}
                           onChange={(e) => {
                             const value = e.target.value;
