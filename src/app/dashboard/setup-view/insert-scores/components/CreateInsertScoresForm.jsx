@@ -908,7 +908,7 @@ const handleCustomCriteriaChange = (
                 return (
                   <div key={fieldKey} className="flex items-center gap-2 w-full">
                     {/* Left side label */}
-                    <label className="whitespace-nowrap w-55 pr-2 text-left text-gray-700">
+                    <label className="w-55 shrink-0 pr-2 text-left text-gray-700 [overflow-wrap:anywhere]">
                       {criteria.label} ({criteria.name}):
                     </label>
 
@@ -938,7 +938,7 @@ const handleCustomCriteriaChange = (
                       key={criteria.id}
                       className="flex items-center gap-2 w-full"
                     >
-                      <label className="whitespace-nowrap w-55 pr-2 text-left text-gray-700">
+                      <label className="w-55 shrink-0 pr-2 text-left text-gray-700 [overflow-wrap:anywhere]">
                         CC{Number(criteria.criteriaId) + 20}  ({criteria.criteria}):
                       </label>
 
