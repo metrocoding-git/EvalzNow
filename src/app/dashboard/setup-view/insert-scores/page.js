@@ -172,7 +172,7 @@ function EntitiesManager() {
     return (
       item.firstName?.toLowerCase().includes(term) ||
       item.lastName?.toLowerCase().includes(term) ||
-      String(item.id).includes(term) // ✅ match numeric ID
+      String(item.candidateId || item.id).toLowerCase().includes(term)
     );
   });
   
@@ -348,7 +348,7 @@ function EntitiesManager() {
                       >
                         <div>{item.lastName}</div>
                         <div>{item.firstName}</div>
-                        <div>{item.id}</div>
+                        <div>{item.candidateId || item.id}</div>
                       </div>
                    ) ))}
                   </div>
