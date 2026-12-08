@@ -442,7 +442,7 @@ export default function PlotSelections({ selectedSort, unitId, candidateId, unit
         strokeDasharray="7 4 1 4"
         label={{
           value: `Threshold (IC: ${yValue})`,
-          position: "right",
+          position: "insideTopRight", // inside the plot, so the label is not cut off at the right edge
           fill: "#000000",
           fontSize: 12,
         }}
@@ -489,7 +489,7 @@ export default function PlotSelections({ selectedSort, unitId, candidateId, unit
             strokeDasharray="7 4 1 4"
             label={{
               value: `Threshold (${key}: ${value})`,
-              position: "right",
+              position: "insideTopRight", // inside the plot, so the label is not cut off at the right edge
               fill: "#f59e0b",
               fontSize: 12,
             }}
