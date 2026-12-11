@@ -440,6 +440,7 @@ export default function PlotSelections({ selectedSort, unitId, candidateId, unit
         stroke="#000000"
         strokeWidth={2}
         strokeDasharray="7 4 1 4"
+        ifOverflow="extendDomain" // grow the IC axis so the threshold line always shows, even when every IC is below it
       />
     );
   };
