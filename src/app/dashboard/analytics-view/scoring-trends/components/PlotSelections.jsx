@@ -281,7 +281,7 @@ export default function PlotSelections({ filters, unitId, environment, candidate
           // 3. Build CC items
           const mappedCharts = sorted.map((c, index) => ({
             name: `${c.criteria} (CC${c.criteriaId + 20}) vs. Insert Score Row Counter`,
-            key: `cc${index + 1}`,
+            key: `cc${c.criteriaId}`, // the score column of this criteria (CC = criteriaId + 20), not its position
             icon: "🔵",
             id: (mcItems.length + index + 1).toString(),
           }));

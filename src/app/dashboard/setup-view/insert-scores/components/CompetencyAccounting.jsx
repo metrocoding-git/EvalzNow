@@ -19,7 +19,7 @@ import { deleteInsertScore, getInsertScoreByUnitAndCandidate, getInsertScoresByU
 import { createScoringCriteria, deleteScoringCriteria, getScoringCriteriaByUnitId, updateScoringCriteria } from "@/services/scoringCriteriaService";
 import { useFormStatus } from "@/context/FormStatusContext";
 import { useUnit } from "@/context/UnitContext";
-import { Toaster } from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 
 const MAIN_CRITERIA = [
   "Communication",
@@ -400,37 +400,30 @@ insertScores.forEach((row) => {
     }
   };
 
+  // Custom Criteria rows: row N always shows the criteria saved with criteriaId N (CC = N + 20),
+  // exactly like the Entity Editor, the score columns and the reports. The database is the source of truth.
+  const loadCriteria = async () => {
+    if (!unitId) return;
+    try {
+      const data = await getScoringCriteriaByUnitId(unitId);
+      if (!Array.isArray(data)) throw new Error("Invalid scoring criteria response");
+      const byId = new Map(data.map((item) => [Number(item.criteriaId), item]));
+      setCustomCriteria(
+        Array.from({ length: MAIN_CRITERIA.length }, (_, i) => {
+          const item = byId.get(i + 1);
+          return item
+            ? { id: item.id, criteriaId: i + 1, name: item.criteria, unitId: item.unitId }
+            : { id: null, criteriaId: i + 1, name: "", unitId };
+        })
+      );
+    } catch (err) {
+      console.error("Failed to fetch scoring criteria:", err);
+    }
+  };
+
   useEffect(() => {
-    const fetchCriteria = async () => {
-      if (!unitId) return;
-  
-      try {
-        const data = await getScoringCriteriaByUnitId(unitId);
-        if (!Array.isArray(data)) throw new Error("Invalid scoring criteria response");
-  
-        // Sort by criteriaId to keep correct order
-        const sorted = [...data].sort((a, b) => a.criteriaId - b.criteriaId);
-  
-        // Reassign them continuously starting from 1
-        const compressed = sorted.map((item, index) => ({
-          id: item.id,
-          criteriaId: index + 1, // <-- shift to continuous
-          name: item.criteria,
-          unitId: item.unitId,
-        }));
-  
-        // Fill into full table length
-        const mappedCriteria = Array.from({ length: MAIN_CRITERIA.length }, (_, i) => {
-          return compressed[i] || { id: null, criteriaId: i + 1, name: "", unitId };
-        });
-  
-        setCustomCriteria(mappedCriteria);
-      } catch (err) {
-        console.error("Failed to fetch scoring criteria:", err);
-      }
-    };
-  
-    fetchCriteria();
+    loadCriteria();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unitId]);
   
   
@@ -941,29 +934,22 @@ insertScores.forEach((row) => {
                             try {
                               if (value === "" && criteriaItem.id) {
                                 await deleteScoringCriteria(criteriaItem.id);
-                                setCriteriaRefreshTrigger(prev => prev + 1);
-                                const updated = [...customCriteria];
                                 await fetchInsertScores();
-                                updated[index] = { ...updated[index], id: null, criteriaId: null };
-                                setCustomCriteria(updated);
                               } else if (criteriaItem.id && value !== "") {
                                 await updateScoringCriteria(criteriaItem.id, { criteria: value, unitId: criteriaItem.unitId });
-                                setCriteriaRefreshTrigger(prev => prev + 1);
                               } else if (!criteriaItem.id && value !== "") {
-                                const created = await createScoringCriteria({ criteria: value, unitId: criteriaItem.unitId });
-                                setCriteriaRefreshTrigger(prev => prev + 1);
-                                const updated = [...customCriteria];
-                                updated[index] = {
-                                  ...updated[index],
-                                  id: created.id,
-                                  criteriaId: created.criteriaId,
-                                  name: created.criteria,
-                                };
-                                setCustomCriteria(updated);
+                                // save into this exact row (CC = row + 20), not the first free number
+                                await createScoringCriteria({ criteria: value, unitId: criteriaItem.unitId, criteriaId: index + 1 });
+                              } else {
+                                return;
                               }
                             } catch (err) {
                               console.error("Error saving scoring criteria:", err);
+                              toast.error(err?.response?.data?.message || err?.message || "Custom criteria could not be saved. Please try again.");
                             }
+                            // always show what is really saved, so an unsaved name never looks saved
+                            await loadCriteria();
+                            setCriteriaRefreshTrigger(prev => prev + 1);
                           }}
                         />
 
