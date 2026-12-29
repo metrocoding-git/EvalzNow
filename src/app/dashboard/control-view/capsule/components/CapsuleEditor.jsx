@@ -195,7 +195,7 @@ const CapsuleEditor = ({ capsuleDbId, onClose, showCapsuleForm, showEditBlockMan
               ].map(({ label, key, type }) => (
                 <React.Fragment key={key}>
                   <label className="col-span-2 text-gray-700 font-medium text-xs">{label}:</label>
-                  <input name={key} value={capsule[key] || ""} {...editing} required={key !== "endDate"} onChange={(e) => handleChange(key, e.target.value)} type={type || "text"} className={inputCls} />
+                  <input name={key} maxLength={key === "capsuleName" ? 60 : undefined} value={capsule[key] || ""} {...editing} required={key !== "endDate"} onChange={(e) => handleChange(key, e.target.value)} type={type || "text"} className={inputCls} />
                 </React.Fragment>
               ))}
 

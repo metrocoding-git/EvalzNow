@@ -359,6 +359,7 @@ export default function CreateUnitForm({ onClose, staffPool = [], onSubmit, unit
                 <input
                   type={type}
                   required
+                  maxLength={key === "unitName" ? 60 : undefined}
                   value={form[key] || ""}
                   onChange={(e) => handleChange(key, e.target.value)}
                   className="col-span-2 border border-gray-300 px-2 py-1 bg-white text-sm focus:outline-none focus:ring-1 focus:ring-gray-400"

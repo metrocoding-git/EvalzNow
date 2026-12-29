@@ -515,6 +515,7 @@ const UnitEditor = ({ unitId, candidate, onClose, showUnitForm, showEditBlockMan
                   <label className="col-span-2 text-gray-700 font-medium text-xs">{label}:</label>
                   <input
                     name={key}
+                    maxLength={key === "unitName" ? 60 : undefined}
                     value={unit[key] || ""}
                     onFocus={() => setFormStatus("Editing...")}
                     onBlur={() => setFormStatus("Ready...")}
