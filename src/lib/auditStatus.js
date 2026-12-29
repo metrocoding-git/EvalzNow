@@ -15,7 +15,7 @@
 import { n2, n3 } from "@/app/dashboard/analytics-view/data-reports/helper/reportFormat";
 import { getICValue } from "@/app/dashboard/analytics-view/data-reports/ActiveCandidateEZReport";
 import { getAllUnits } from "@/services/unitService";
-import { getDataReportByClient } from "@/services/dataReportService";
+import { getAuditOverviewByClient, getDataReportByUnit } from "@/services/dataReportService";
 import { getAllCapsules, getCapsuleRosterByCapsuleId, loadCapsuleStore } from "@/services/capsuleService";
 import { getCapsuleAsUnit, getCapsuleCandidates, getCapsuleMultipleCandidateSummary } from "@/services/capsuleAnalyticsService";
 import { getUnitEffectivity } from "@/services/capsuleEffectivityService";
@@ -130,16 +130,20 @@ function negativeLeaders(marks, assignments) {
 // Units
 // ---------------------------------------------------------------------------------------------------------
 
-/** All units of the client with their report data (one API call; reused for every unit file). */
+/**
+ * Units of the client for the audit: names and the counts the preliminary alerts need, from a light
+ * overview call. Each unit's full report is loaded only when its audit file is built (buildUnitAudit),
+ * one unit at a time, instead of downloading every unit's scores in one large request.
+ */
 export async function loadUnitAuditContext(clientId) {
-  const res = clientId ? await getDataReportByClient(clientId) : { units: [] };
+  const res = clientId ? await getAuditOverviewByClient(clientId) : { units: [] };
   const units = (res?.units || []).filter((u) => UNIT_TEMPLATES[u.unitType]);
   const entities = units.map((u) => ({
     name: u.unitName, code: u.unitId,
-    candidates: (u.rosterCandidates?.length ? u.rosterCandidates : u.candidates || []).length,
-    leaders: leaderCount(u.staffAssignments),
-    benchmarks: (u.benchmarks || []).length,
-    blocks: positivePpCount((u.candidates || []).flatMap((c) => (c.pps || []).map((p) => p.ppId))),
+    candidates: Number(u.candidates) || 0,
+    leaders: Number(u.leaders) || 0,
+    benchmarks: Number(u.benchmarks) || 0,
+    blocks: Number(u.blocks) || 0,
   }));
   return { units, prelim: preliminary(entities) };
 }
@@ -181,8 +185,13 @@ function unitPeople(unit) {
 /** Audit file of one unit. ctx: loadUnitAuditContext(clientId) (loaded when not given). */
 export async function buildUnitAudit(unitDbId, ctx = null) {
   const context = ctx || await loadUnitAuditContext(typeof window === "undefined" ? null : window.sessionStorage.getItem("activeClientId"));
-  const unit = context.units.find((u) => String(u.id) === String(unitDbId));
-  if (!unit) throw new Error("Unit not found for the audit (only CICO, T&P and TPRM units have an audit template)");
+  if (!context.units.some((u) => String(u.id) === String(unitDbId))) {
+    throw new Error("Unit not found for the audit (only CICO, T&P and TPRM units have an audit template)");
+  }
+  const unit = (await getDataReportByUnit(unitDbId))?.unit;
+  if (!unit || !UNIT_TEMPLATES[unit.unitType]) {
+    throw new Error("Unit not found for the audit (only CICO, T&P and TPRM units have an audit template)");
+  }
   const { leaders, assessors } = staffNames(unit.staffAssignments);
   const rosterCount = (unit.rosterCandidates?.length ? unit.rosterCandidates : unit.candidates || []).length;
   const leaderMarks = (unit.candidates || []).flatMap((c) => c.leaderMarks || []);
