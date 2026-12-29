@@ -1219,7 +1219,7 @@ export default function CurveEditor() {
                   {chart.map((item, index) => (
                     <div
                       key={item.id}
-                      className={`grid grid-cols-12 items-center gap-2 px-2 py-1 rounded-md hover:bg-gray-100 ${selectedRow === item.id ? "bg-blue-100 font-medium" : ""} cursor-pointer`}
+                      className={`grid grid-cols-12 items-center gap-2 px-2 py-1 rounded-md hover:bg-gray-100 ${(selectedChart?.id ?? selectedRow) === item.id ? "bg-blue-100 font-medium" : ""} cursor-pointer`}
                       onClick={() => {
                         setSelectedChart(item);
                         setSelectedRow(item.id);

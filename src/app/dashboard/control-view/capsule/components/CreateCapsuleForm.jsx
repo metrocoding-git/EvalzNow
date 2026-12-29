@@ -146,6 +146,7 @@ export default function CreateCapsuleForm({ onClose, onSubmit, capsuleData }) {
                 <label className="col-span-1 flex items-center text-gray-700">{label}:</label>
                 <input
                   type={type}
+                  maxLength={key === "capsuleName" ? 60 : undefined}
                   value={form[key] || ""}
                   onChange={(e) => handleChange(key, e.target.value)}
                   title={key === "capsuleId" ? "Capsule ID is always unique" : undefined}
